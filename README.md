@@ -23,7 +23,7 @@ The platform is structured in three tiers, detailed in `high-level-architecture.
 | [`adr-index.md`](adr-index.md) | The central tech ADR registry. Single numbering namespace (`ADR-NNN`) across the entire ecosystem. |
 | [`layer-build-order.md`](layer-build-order.md) | Cross-repo ordering constraints between the platform layers — what is unblocked now, what waits on whose release, and what waits on a decision. A dated snapshot; re-verify rows when editing them. |
 | [`adr/`](adr/) | Platform-scope tech ADRs that live in this repo (ADR-001, ADR-002, ADR-004, ADR-006, ADR-020, ADR-023, ADR-024, ADR-053). Per-repo ADRs live next to their owning code. |
-| [`templates/`](templates/) | Decision-document templates: `RESEARCH-TEMPLATE.md`, `RFC-TEMPLATE.md`, `ADR-TEMPLATE.md`. See lifecycle notes in [`templates/README.md`](templates/README.md). |
+| [`templates/`](templates/) | Decision-document templates: `RESEARCH-TEMPLATE.md`, `RFC-TEMPLATE.md`, `ADR-TEMPLATE.md`; and `REPORT-TEMPLATE.md` for published measurements. See lifecycle notes in [`templates/README.md`](templates/README.md). |
 | [`rfc/`](rfc/) | Platform-scope RFCs — multi-option strategic questions whose output is a recommendation, not a decision. No central registry. |
 | [`standards/`](standards/) | The documentation, commit, PR, Javadoc, ADR, changelog and agent-file standards for every Exeris repository (ADR-085). Repos link here; they never copy. |
 | [`cap-author-guide.md`](cap-author-guide.md) | How to author a Tier 2 capability — the module class, `@Provides` / `@Requires` contracts, the four-phase lifecycle hooks, the build wiring, the cap-tier Wall. |

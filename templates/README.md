@@ -1,6 +1,6 @@
 # Document Templates
 
-Canonical templates for **decision documents** in the Exeris ecosystem. Three templates for three question shapes.
+Canonical templates for **decision documents** in the Exeris ecosystem, three templates for three question shapes, and one template for **reports** of measurements.
 
 ## Templates
 
@@ -10,7 +10,15 @@ Canonical templates for **decision documents** in the Exeris ecosystem. Three te
 | **RFC** | [`RFC-TEMPLATE.md`](RFC-TEMPLATE.md) | A multi-option strategic/policy question is open. The document enumerates options and recommends one. |
 | **Research** | [`RESEARCH-TEMPLATE.md`](RESEARCH-TEMPLATE.md) | A falsifiable hypothesis needs measurement (JMH, JFR, profiling, prototypes). Lab-notebook shape; produces data and a falsifiable conclusion. |
 
-All three live here at `exeris-docs/templates/` so they're available to every repo.
+All three live here at `exeris-docs/templates/` so they're available to every repo, as does the report template.
+
+## Reports
+
+| Template | File | Use when |
+| :-- | :-- | :-- |
+| **Report** | [`REPORT-TEMPLATE.md`](REPORT-TEMPLATE.md) | Runs are complete and their results are published for readers outside the work. The document states what was measured, what the data supports, and what it does not. |
+
+A report is not a decision document: it recommends nothing and ends in conclusions about the data. A Research document is the lab notebook of one hypothesis and ends in a decision. An RFC or ADR that rests on a report cites it.
 
 ## Picking the right template
 
@@ -68,6 +76,7 @@ A single Research effort or RFC may produce multiple ADRs.
 - **ADR location** is governed by [ADR-020](../adr/ADR-020-open-core-documentation-mirror-policy.md): platform → `exeris-docs/adr/`; per-repo → `<repo>/docs/adr/`; cross-repo → owning repo with `.link.md` stubs in consumers; enterprise-private → `<enterprise-repo>/docs/adr/`.
 - **RFC location** may be this repo, the relevant code repo, an issue tracker, or an external discussion thread. The accepted RFC's URL is referenced in the resulting ADR's `Driven By` field.
 - **Research location** is the relevant code repo's `docs/research/` directory, on a `research/<slug>` branch — see the kernel's `docs/research/RESEARCH.md` framework doc for the established branch workflow. Research can happen in any repo where measurement-driven decisions arise.
+- **Report location** is `results/reports/` in `exeris-benchmarks`, and `docs/reports/` in any other repo. The run records it is computed from are committed in the same repo.
 
 ## Conventions
 
@@ -76,6 +85,7 @@ A single Research effort or RFC may produce multiple ADRs.
   - ADR link stub: `ADR-NNN.link.md` in a consuming repo's `docs/adr/` (ADR-020 §2).
   - RFC: `RFC-YYYY-MM-DD-<lowercase-kebab-title>.md` (date prefix; same kebab title rule).
   - Research: `RESEARCH-YYYY-MM-DD-<lowercase-kebab-title>.md` in the owning repo's `docs/research/`, on a `research/<slug>` branch. `RESEARCH.md` — the framework doc — is the one filename the gate exempts.
+  - Report: `YYYY-MM-DD-<lowercase-kebab-topic>.md`.
   - **Title slug rules.** Replace `&` with `and`. Drop other punctuation (`+`, `:`, `(`, `)`, `,`, etc.). Collapse runs of whitespace/hyphens to a single `-`. The slug should be machine-grep-able and copy-paste-safe in URLs (no `%20`, no `%26`).
 - **Numbering.** ADR numbers are reserved in [`../adr-index.md`](../adr-index.md) before content is written. RFC IDs are the date the RFC opens — no central registry. Research has no central registry — it's branch-scoped.
 - **Status discipline.** ADRs in PROPOSED and RFCs in DRAFT should accept, reject, or withdraw within a couple of weeks. Research with `Status: active` for more than one milestone should conclude, park, or abandon.
