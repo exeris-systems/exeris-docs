@@ -13,6 +13,7 @@ track: "[Track or tier]"
 claim_scope: "[exploratory | descriptive_only | comparison_eligible]"
 reproducibility_status: "[partial | complete]"
 comparison_axis: "[What is compared with what]"
+claims: []
 ---
 
 # [Title]
@@ -45,6 +46,10 @@ Reproducibility of a report:
   complete             every headline figure was derived a second time from the records, without
                        reading the report
   partial              anything less; the statement above names what is missing
+
+Claims lists the IDs of the registered claims the report supports, such as [L1, L3], from
+https://github.com/exeris-systems/exeris-benchmarks/blob/main/docs/CLAIMS.md
+It stays empty when the report supports none.
 
 Add the keys the subject needs, such as benchmark_family, scenario, hardware_profile or series.
 Remove every comment and every bracketed instruction before publishing.
