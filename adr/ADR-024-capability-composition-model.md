@@ -71,7 +71,7 @@ A **composition** is a manifest file (`composition.yaml` or equivalent, format T
 
 A composition is **valid** when all four predicates hold:
 
-1. **Every `@Requires` edge resolves.** For every `@Requires(S)` in every cap, there exists a cap in the composition with `@Provides(S)` whose version satisfies the `versionRange`. Optional `@Requires` (`optional = true`) need not resolve; the consuming cap is responsible for `null`-safe handling.
+1. **Every `@Requires` edge resolves.** For every `@Requires(S)` in every cap, there exists a cap in the composition with `@Provides(S)` whose version satisfies the `versionRange`. Optional `@Requires` (`optional = true`) need not resolve; the consuming cap is responsible for `null`-safe handling. *(A `@Requires` on a type of `eu.exeris.kernel.spi` resolves to the kernel and not to a cap — see the 2026-12-15 amendment below.)*
 2. **No cycles.** The `@Requires` graph across all caps in the composition is a DAG.
 3. **No version conflicts.** When multiple caps declare `@Provides(S)`, the composition resolves to exactly one — either by version-range intersection (when all consumers' ranges overlap) or by an explicit `prefers:` directive in the composition. Ambiguity is a build failure. *(Unimplemented — see the 2026-09-05 amendment: no `prefers:` key exists and the resolver performs no ambiguity check.)*
 4. **No Wall violations.** Per the cap-tier Wall extension below, no cap class imports across forbidden boundaries.
@@ -346,6 +346,52 @@ a cap calls is Spring-free by that rule.
 - [Cap author guide](../cap-author-guide.md) and
   [`standards/capability-conventions.md`](../standards/capability-conventions.md) — the restated rule as
   authors and reviewers read it.
+
+## A `@Requires` on a Kernel SPI Type Is Satisfied by the Kernel (2026-12-15 amendment)
+
+"Capability contract surface" says that a cap declares the kernel SPIs it consumes through the same
+`@Requires` mechanism as a sibling cap, and [ADR-038](https://github.com/exeris-systems/exeris-sdk/blob/main/docs/adr/ADR-038-capability-annotation-surface.md)
+fixes the spelling as the interface's `Class` literal. Predicate 1 asks every edge to resolve to a
+`@Provides` in another cap of the composition. No cap provides a kernel SPI type, so a requirement
+on one, for example `eu.exeris.kernel.spi.persistence.TransactionalExecutor`, can only pass when it is
+declared `optional = true`, which states a hard dependency as a soft one in `cap-manifest.json`.
+
+**Revised predicate 1 (supersedes it for a kernel requirement; every other edge resolves as written
+above):**
+
+- **A `@Requires` whose service is a type in `eu.exeris.kernel.spi` or a subpackage of it is a kernel
+  requirement, and the kernel the build pins satisfies it.** A cap's `@Provides` of such a name does
+  not: the kernel's SPI has one provider, and a composition does not replace it. The prefix is the whole
+  test, so a type of the public API of `exeris-kernel-core` is not a kernel requirement: a cap may call
+  it (2026-10-15 amendment) and does not declare it.
+- **The type must exist.** The validator looks for its class file on the module's compile classpath and
+  loads no class. A type that a complete classpath does not hold is absent from the pinned kernel: the
+  build fails, or warns when the requirement is optional.
+- **A kernel requirement declares no version range.** The kernel version is the build's pin, so a range
+  has nothing to be compared with. A range is refused whether or not the requirement is optional.
+- **What cannot be checked is not validated.** With no compile classpath, or with one that is
+  incomplete and does not hold the type, the requirement is reported as unverified. It is never taken as
+  present or as absent. Unless the requirement is optional, the manifest written from that resolution is
+  stamped `validated: false`, and the stamp assertion of obligation 8a′ refuses to start on it.
+- **It is no edge of the DAG.** A kernel requirement adds nothing to `initOrder`: the conductor runs the
+  caps after `KERNEL READY` (2026-07-21 amendment), so the kernel is up before the first hook.
+
+**What the manifest says.** The resolution entry of a satisfied kernel requirement carries
+`"satisfied": true`, an empty `providers` and `"providedByKernel": true`. The member is omitted when
+false and `schemaVersion` stays 2. The content binding covers modules and what they provide, and does
+not change.
+
+**What this does not do.** Nothing is emitted that hands a kernel service to a cap, and no check says
+that the driver the SKU selects implements the SPI. The open kernel stays cap-blind (obligation 9).
+
+### Cross-references for this amendment
+
+- `exeris-tooling` 0.12.0 (exeris-tooling#409) — `CapabilityGraph` and `KernelTypeCatalog`, the
+  diagnostics `EXT-PLUG-2207` (refused) and `EXT-PLUG-2208` (unverified) of
+  [ADR-095](https://github.com/exeris-systems/exeris-tooling/blob/main/docs/adr/ADR-095-stable-diagnostic-identifiers.md).
+- [ADR-038](https://github.com/exeris-systems/exeris-sdk/blob/main/docs/adr/ADR-038-capability-annotation-surface.md)
+  — the `Class` literal that names the required type.
+- [Cap author guide](../cap-author-guide.md) — the rule as a cap author reads it.
 
 ## Cross-references
 
