@@ -108,7 +108,7 @@ the composition DAG and changes the derived `initOrder` for every SKU that inclu
 |---|---|---|
 | `@CapabilityModule` | *(none)* | Pure marker. Cap identity comes from the repo coordinate, not the annotation. |
 | `@Provides` | `service`, `version` (default `""`) | Repeatable. `""` means unversioned. |
-| `@Requires` | `service`, `versionRange` (default `""`), `optional` (default `false`) | Repeatable. `""` means any version. Maven-style ranges. |
+| `@Requires` | `service`, `versionRange` (default `""`), `optional` (default `false`) | Repeatable. `""` means any version. Maven-style ranges. A `service` in `eu.exeris.kernel.spi` is satisfied by the kernel the build pins, from `exeris-tooling` 0.12.0: it needs no `@Provides` and takes no `versionRange`, and the build fails when the pinned kernel has no such type ([ADR-024](adr/ADR-024-capability-composition-model.md), 2026-12-15 amendment). |
 | `@CapabilityLifecycle` | *(none)* | Pure marker, on the hooks class. At most one per cap. |
 
 `service` is a `Class<?>` reference so your IDE and the compiler check it, but the processor never
