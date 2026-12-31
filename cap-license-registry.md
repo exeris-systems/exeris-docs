@@ -41,9 +41,9 @@ Only `enterprise-private` implies a private repository.
 | Licence | Caps |
 |---|---|
 | `community` | 4 |
-| `commercial` | 56 |
+| `commercial` | 58 |
 | `enterprise-private` | 1 |
-| **total** | **61** |
+| **total** | **63** |
 
 The single `enterprise-private` cap is `bot-fingerprinting`, and the reason is structural rather
 than commercial: it depends on a kernel-tier SPI extension that ships in `exeris-kernel-enterprise`.
@@ -137,6 +137,8 @@ Every cap is `poc` today: no cap repository has a release tag or a published art
 | Cap | Licence | Visibility | Build | Status |
 |---|---|---|---|---|
 | `exeris-caps-contact-graph` | `commercial` | public | specified | poc |
+| `exeris-caps-interaction-timeline` | `commercial` | public | specified | poc |
+| `exeris-caps-opportunity-pipeline` | `commercial` | public | specified | poc |
 | `exeris-caps-product-catalog` | `commercial` | public | specified | poc |
 | `exeris-caps-pricing-engine` | `commercial` | public | specified | poc |
 | `exeris-caps-inventory-tracking` | `commercial` | public | specified | poc |
@@ -198,6 +200,10 @@ Every cap is `poc` today: no cap repository has a release tag or a published art
   under `exeris-systems` and is `scaffolded`. The private operational plane
   of [ADR-098](adr/ADR-098-split-the-platform-control-plane-on-the-time-axis.md) composes that SKU for
   operator identity.
+- **`interaction-timeline` and `opportunity-pipeline`** are the layer-5 caps the Context-Centric CRM
+  SKU adds to `contact-graph`
+  ([ADR-023](adr/ADR-023-capability-licensing-taxonomy.md), 2026-12-31 amendment). Neither has a
+  public repository.
 - **`financial-ledger`** and the SKU-specific edge-failover cap are named elsewhere in the HLA but
   are **not** in the §3.2 layer tables, so they are deliberately absent here. This registry counts
   only what the inventory admits.
@@ -207,5 +213,5 @@ Every cap is `poc` today: no cap repository has a release tag or a published art
 The tables above are parsed from HLA §3.2 — cap name from the first column, licence from the last,
 grouped by the `**Layer N — …**` headings. `Build` and `Status` are not in §3.2: they are set from
 the state of each repository and its published artefacts, and a consumer reads them by header name. Re-derive after any §3.2 edit rather than hand-patching a
-row, and re-check the totals against HLA §6.2's 4 / 56 / 1 split; a mismatch means one of the
+row, and re-check the totals against HLA §6.2's 4 / 58 / 1 split; a mismatch means one of the
 two documents moved without the other.
