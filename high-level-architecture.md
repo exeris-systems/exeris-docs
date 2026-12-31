@@ -78,7 +78,7 @@ C4Container
 
     Container_Boundary(caps, "Tier 2 — Capability Ecosystem") {
         Container(cap_substrate, "Substrate caps", "gateway-core, service-boundary-core", "Family-level substrate caps.")
-        Container(cap_policy, "Policy + SB platform + AI caps", "rate-limiting, jwt-validation, etc.", "61 caps across seven layers.<br/>References SPIs only.")
+        Container(cap_policy, "Policy + SB platform + AI caps", "rate-limiting, jwt-validation, etc.", "63 caps across seven layers.<br/>References SPIs only.")
     }
 
     Container_Boundary(skus, "Tier 3 — Platform SKUs") {
@@ -271,6 +271,8 @@ This extension landed as **ADR-023 (Capability Licensing Taxonomy, accepted 2026
 | Cap | `@Provides` | Notional `@Requires` | License |
 |---|---|---|---|
 | `exeris-caps-contact-graph` | `ContactGraph` (people, organizations, relationships) | `service-boundary-core`, graph SPI (ADR-002) | commercial |
+| `exeris-caps-interaction-timeline` | `InteractionTimeline` (notes, calls, messages, meetings and transcripts, attached to the contacts who took part) | `service-boundary-core`, `multi-tenancy`, `contact-graph`, kernel Persistence SPI | commercial |
+| `exeris-caps-opportunity-pipeline` | `OpportunityPipeline` (opportunities with participants in roles, stage history, conversion, forecast) | `service-boundary-core`, `multi-tenancy`, `contact-graph`, kernel Persistence SPI | commercial |
 | `exeris-caps-product-catalog` | `ProductCatalog` (SKU/variant/attribute model) | `service-boundary-core`, `entity-versioning` | commercial |
 | `exeris-caps-pricing-engine` | `PriceList`, `DiscountPolicy`, `TaxRule` | `service-boundary-core`, `product-catalog` | commercial |
 | `exeris-caps-inventory-tracking` | `StockLedger`, `Reservation`, `Movement` | `service-boundary-core`, `product-catalog` | commercial |
@@ -354,10 +356,11 @@ The manifests below show the full cap list per SKU. Where a cap is `community`-l
 | **OMS** | Service Boundary | Source-available (public repo) | `service-boundary-core`, `multi-tenancy`, `audit-trail`, `rbac-policy`, `workflow-engine`, `notification-dispatch`, `circuit-breaker`, `product-catalog`, `pricing-engine`, `inventory-tracking`, `order-lifecycle`, `payment-gateway`, `contact-graph`, `rest-emission`, `openapi-emission`, `observability-bridge`. L4 Flow saga engine (ADR-013) consumed via kernel SPI. |
 | **Headless CMS API** | Service Boundary | Source-available (public repo) | `service-boundary-core`, `multi-tenancy`, `audit-trail`, `rbac-policy`, `i18n`, `attachment-storage`, `asset-management`, `search-index`, `content-types`, `content-versioning`, `rest-emission`, `graphql-emission`, `openapi-emission`, `observability-bridge` |
 | **Identity** | Service Boundary | Source-available (public repo) | `service-boundary-core`, `rate-limiting`, `jwt-validation`, `multi-tenancy`, `audit-trail`, `rbac-policy`, `notification-dispatch`, `rest-emission`, `openapi-emission`, `credential-store`, `session-management`, `mfa-totp`, `federated-login`, `token-issuer`, `invitations`, `outbound-credentials`, `observability-bridge`. `rate-limiting` and `jwt-validation` run as `RequestFilterChain` filters (ADR-099). |
+| **Context-Centric CRM** (proof of concept) | Service Boundary | Source-available (public repo) | `service-boundary-core`, `jwt-validation`, `multi-tenancy`, `audit-trail`, `rbac-policy`, `rest-emission`, `contact-graph`, `interaction-timeline`, `opportunity-pipeline`. This is the first composition; later ones add caps as their boundaries are settled. |
 
 The **Identity** SKU (ADR-099) is registration and email verification, password login and recovery, sessions with refresh-token rotation, TOTP multi-factor authentication, OAuth 2.0 / OIDC federated login, EdDSA-signed access tokens with a published key set, and tenant invitations, each in its own layer-5 cap so that any SB SKU can compose sign-in without the SKU. It is not the IDP SKU, which is Intelligent Document Processing. The private operational plane of ADR-098 composes it for Exeris's own operators; that deployment is private, and the SKU's source is public like every other source-available SKU's.
 
-The **Context-Centric CRM data model** is `exeris-caps-contact-graph` from §3.2 layer 5. It is a single domain-primitive cap that Service Boundary SKUs may compose; it is not itself a standalone SKU until the 2029 product-form release planned in the whitepaper §7. When that SKU ships, its manifest will combine `contact-graph` with the SB platform layer and any CRM-specific caps that emerge.
+The **Context-Centric CRM** is a Service Boundary SKU, `exeris-sku-crm`, in proof of concept (ADR-023, 2026-12-31 amendment); its product-form release stays on the 2029 horizon of whitepaper §7. Its data model is `exeris-caps-contact-graph` from §3.2 layer 5, a single domain-primitive cap that any Service Boundary SKU may compose without the CRM. That cap records who knows whom. A CRM also needs what happened and what is being sold, so the SKU adds `interaction-timeline` and `opportunity-pipeline`, two layer-5 caps with the same independence. Further CRM caps enter §3.2 when their contracts exist, not before. Until this amendment, the CRM was described here only as the `contact-graph` data model.
 
 **ERP-class compositions are customer-assembled.** No Exeris-shipped SKU is named "ERP". An ERP deployment is what a Platform-tier customer assembles in Studio by composing OMS + PIM + `contact-graph` (CRM primitive) + a forthcoming `financial-ledger` cap + the SB platform layer. Because every domain primitive is its own cap, the customer pays only for the caps they actually compose — commercially *and* in resident footprint, since an uncomposed cap is absent from the image rather than dormant inside it (§3.1, manifest-proportional resident cost) — the validation pipeline (ADR-015) checks the entire ERP manifest as a single graph, and the Wall enforcement (§4) guarantees that mixing domains does not break encapsulation. This is the structural meaning of "composable platform" at the buyer's perspective: vertical industry suites, customer-bespoke ERPs, and one-off internal tools are all expressions of the same Tier 2 surface, not separate product lines.
 
@@ -420,7 +423,7 @@ Engine swap is therefore a Maven-coordinate change at the substrate layer (the C
 
 ## 5. First-Party Platform SKUs
 
-SKUs are organized into two families plus one cross-cutting data model. Each family has a consistent architectural shape; the table below summarizes the technical surface per SKU, with full architecture documents shipping per SKU repository.
+SKUs are organized into two families. Each family has a consistent architectural shape; the table below summarizes the technical surface per SKU, with full architecture documents shipping per SKU repository.
 
 | SKU | Family | Host-runtime mode | Enterprise driver benefits (Tier 1 swap) | Target deployment topology |
 |---|---|---|---|---|
@@ -432,7 +435,7 @@ SKUs are organized into two families plus one cross-cutting data model. Each fam
 | OMS | Service Boundary | Kernel-direct (@ExerisDomain + rest-emission codegen) + kernel-level (L4 Flow saga state) | Marginal — Community driver typically sufficient | Cloud; distributed saga state requires Postgres |
 | Headless CMS API | Service Boundary | Kernel-direct (@ExerisDomain + rest-emission / graphql-emission codegen) | Marginal — Community driver typically sufficient | Cloud or edge-co-located for read replicas |
 | Identity | Service Boundary | Kernel-direct (@ExerisDomain + rest-emission codegen) | Marginal — Community driver typically sufficient | Cloud or on-prem |
-| Context-Centric CRM data model | Layer-5 domain-primitive cap | Composed by Service Boundary SKUs; not standalone | N/A (cap-layer, driver-agnostic) | N/A (cap-layer) |
+| Context-Centric CRM (proof of concept) | Service Boundary | Kernel-direct (@ExerisDomain + rest-emission codegen) | Marginal — Community driver typically sufficient | Cloud or on-prem |
 
 <!-- VERIFY(sweep-2026-09): the '>50k RPS' threshold on the API Gateway row in §5 has no public report path and no figure state. No io_uring or HTTP/3 campaign exists in exeris-benchmarks: origin/main results/reports/ holds seven top-level .md reports, all entity-read-by-id work plus the 2026-05-01 aggregate. H3 results exist only in exeris-benchmarks-enterprise, which is enterprise-private, so docs-style-guide rule 6 forbids this public page citing a path into it. Maintainer must decide whether to drop the threshold or publish a citable Enterprise-driver figure. -->
 <!-- VERIFY(sweep-2026-09): 'sub-ms failover' on the Edge Proxy row in §5 has no measurement behind it in either benchmark repository — exeris-benchmarks origin/main carries only entity-read-by-id reports and the 2026-05-01 aggregate, and exeris-benchmarks-enterprise carries health-probe and entity-read scenarios, none of them a multi-region failover run. There is also no exeris-sku-edge-proxy repository to measure (confirmed against the GitHub org listing, not only the workstation). Maintainer call: drop it or schedule the campaign. -->
@@ -443,7 +446,7 @@ SKUs are organized into two families plus one cross-cutting data model. Each fam
 
 **Service Boundary family architecture.** SB-family SKUs run **kernel-direct** — exactly like Gateway-family SKUs, with no Spring dependency anywhere in the data plane. The external API surface is generated at build time from `@ExerisDomain` types and `@Action` methods through `rest-emission` (and `graphql-emission` / `openapi-emission` where relevant) codegen capabilities (ADR-015); the emitted handlers register against `service-boundary-core`'s `ApiSurfaceRegistry` directly through kernel HTTP SPIs. There is no Spring `@RestController` in any first-party SKU. Heavy lifting (off-heap document processing for IDP, graph-attribute traversal for PIM, saga state for OMS, content-as-domain emission for Headless CMS API, memory-hard password hashing for Identity) happens at the kernel level via composed caps. The Spring-on-Exeris brownfield migration path (§7) is a separate offering for *customers* who already have Spring code — it does not sit under any first-party SKU.
 
-**Context-Centric CRM data model.** A layer-5 domain-primitive cap consumed by several Service Boundary SKUs. It encodes the anti-account-centric thesis: relationships, not accounts, are the primary key. The data model uses the kernel's stack-portable graph subsystem (unified `MATCH` DSL — transpiles to SQL:2023 PGQ on Postgres or Cypher on Neo4j/Memgraph/FalkorDB depending on the active driver, with Enterprise alternatives) for the underlying traversal; the cap layer adds the relationship-first vocabulary. Standalone product-form release is on the 2029 horizon per whitepaper §7.
+**Context-Centric CRM data model.** The CRM SKU (§3.3) is built on `exeris-caps-contact-graph`, a layer-5 domain-primitive cap consumed by several Service Boundary SKUs. It encodes the anti-account-centric thesis: relationships, not accounts, are the primary key. The data model uses the kernel's stack-portable graph subsystem (unified `MATCH` DSL — transpiles to SQL:2023 PGQ on Postgres or Cypher on Neo4j/Memgraph/FalkorDB depending on the active driver, with Enterprise alternatives) for the underlying traversal; the cap layer adds the relationship-first vocabulary. Standalone product-form release is on the 2029 horizon per whitepaper §7.
 
 **Spring Runtime relationship per consumer.** No first-party Platform SKU (Gateway or Service Boundary) uses Spring Runtime — all SKUs run kernel-direct. Gateway SKUs use a kernel-direct data plane (consistent with ADR-021 placing gateway-class workloads outside the `exeris-spring-runtime` scope); Service Boundary SKUs use a kernel-direct API surface emitted from `@ExerisDomain` + `@Action` by the codegen pipeline. **`exeris-spring-runtime` has two real consumers**, both outside the first-party SKU set: (i) customers with existing Spring applications doing brownfield migration (§7 — the only customer-facing Spring Runtime path); (ii) Family products like BudgetHQ (§9), which deliberately run on Spring Runtime + Exeris Kernel as the dogfooding case for that combination — proving in production that Spring Runtime works as a product. In neither consumer does Spring leak into the cap layer or into platform SKUs; caps stay Spring-free everywhere.
 
@@ -470,10 +473,10 @@ Tier 2 introduces a third licensing value beyond ADR-020's `public` / `enterpris
 | License | Cap count | Examples |
 |---|---|---|
 | `community` (Apache 2.0 / MIT) | 4 | `exeris-caps-cors-policy`, `exeris-caps-i18n`, `exeris-caps-token-issuer`, `exeris-caps-observability-bridge` |
-| `commercial` (Exeris Commercial License, source-available) | 56 | Gateway substrate + building blocks + remaining Gateway policies, SB substrate + all platform caps (except `i18n`), all domain primitives except `token-issuer`, all AI Abstraction caps, the cross-cutting caps except `observability-bridge` |
+| `commercial` (Exeris Commercial License, source-available) | 58 | Gateway substrate + building blocks + remaining Gateway policies, SB substrate + all platform caps (except `i18n`), all domain primitives except `token-issuer`, all AI Abstraction caps, the cross-cutting caps except `observability-bridge` |
 | `enterprise-private` (closed-source, Enterprise tier subscription only) | 1 | `exeris-caps-bot-fingerprinting` (depends on a kernel-tier SPI extension shipping in `exeris-kernel-enterprise`) |
 
-Total: 61 caps across the seven layers in §3.2.
+Total: 63 caps across the seven layers in §3.2.
 
 Native-bypass transport (QUIC/HTTP/3, `io_uring`, IOCP) is **not** a Tier 2 cap — it ships as part of the `exeris-kernel-enterprise` substrate driver (Tier 1), activated by Maven-coordinate swap. See §6.1 and §4 for the swap mechanism.
 
@@ -493,6 +496,7 @@ Every Platform SKU is a **commercial-licensed composition** of underlying caps. 
 | `exeris-sku-oms` | commercial | Source-available (public) | Composes the L4 Flow saga engine via kernel SPI |
 | `exeris-sku-content-api` | commercial | Source-available (public) | |
 | `exeris-sku-identity` | commercial | Source-available (public) | Exeris's own operator deployment sits in the private operational plane (ADR-098); the source does not |
+| `exeris-sku-crm` | commercial | Source-available (public) | Proof of concept; no public repository yet |
 
 ### 6.4 Family products (out of open-core taxonomy)
 

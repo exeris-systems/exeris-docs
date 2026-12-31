@@ -114,7 +114,7 @@ The body of this ADR formalises the three-value licensing taxonomy at the Tier 2
 | `exeris-sku-pim` | **Source-available** (public repo) | Exeris Commercial License | Same as API Gateway |
 | `exeris-sku-oms` | **Source-available** (public repo) | Exeris Commercial License | Same as API Gateway |
 | `exeris-sku-content-api` | **Source-available** (public repo) | Exeris Commercial License | Same as API Gateway |
-| Context-Centric CRM | N/A — cross-cutting cap (`exeris-caps-contact-graph`), not a standalone SKU repository *— layer 5, see Amendments 2026-09-05* | — | Covered by §3.2 cap licensing taxonomy |
+| Context-Centric CRM | N/A — cross-cutting cap (`exeris-caps-contact-graph`), not a standalone SKU repository *— layer 5, see Amendments 2026-09-05* *— superseded by the 2026-12-31 amendment: `exeris-sku-crm` is a source-available SKU* | — | Covered by §3.2 cap licensing taxonomy |
 
 
 ### Rationale
@@ -174,6 +174,35 @@ changes: the cap is still not a standalone SKU repository, and its licensing is 
 Four sites carrying the same mislabel — `README.md`, `high-level-architecture.md` and two rows of
 `b2b-technical-whitepaper.md` — were corrected directly on 2026-09-05, being prose in explanation
 pages rather than record text. (PR #91)
+
+## Context-Centric CRM as a Platform SKU (2026-12-31 amendment)
+
+The Source-Visibility Policy table gives the Context-Centric CRM no SKU repository. That row equated
+the CRM with its data model, `exeris-caps-contact-graph`, and HLA §3.3 deferred a CRM SKU to the 2029
+product-form release. Working through the proof of concept showed that a CRM covers more than the
+relationship graph: it also needs the history of interactions and the sales pipeline.
+
+**Decision.** `exeris-sku-crm` is a Platform SKU of the Service Boundary family. It follows the default
+of the policy above: a source-available public repository under the Exeris Commercial License.
+
+| SKU | Source visibility | License | Rationale |
+|:---|:---|:---|:---|
+| `exeris-sku-crm` | **Source-available** (public repo) | Exeris Commercial License | Same as API Gateway |
+
+- **The composition idea stands.** The SKU holds the composition, configuration, API types and user
+  interface. Domain behaviour lives in caps, so another SKU can compose one without the CRM.
+- **Two caps join layer 5, both `commercial`:** `exeris-caps-interaction-timeline` and
+  `exeris-caps-opportunity-pipeline`. The inventory becomes **63 caps, 4 / 58 / 1**.
+- **`exeris-caps-contact-graph` is unchanged.** It stays a layer-5 cap that any SKU may compose; the
+  2026-09-05 amendment still states its layer.
+- **Further CRM caps are not decided here.** Each enters HLA §3.2 and the registry when its contract
+  exists.
+- **The release horizon does not move.** The SKU is a proof of concept now, and its product-form
+  release stays at H2 2029 in whitepaper §7.
+
+**Rejected alternative:** keep the CRM as a customer assembly around `contact-graph`. `sku-conventions.md`
+says that an assembly nobody sells is not a SKU; this one is meant to be sold, and an entitlement names
+a SKU by its artifactId, so it needs the coordinate.
 
 ## Cross-references
 
